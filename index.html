@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'self' https://masol-openai-proxy.seguridadmasolcartagena.workers.dev; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin">
+<title>Masol Iberia Ferrol — Fichas de Seguridad Química</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Sans:wght@500;600;700&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --g900:#163d1b;--g800:#1a5221;--g700:#1e6827;--g600:#237e2e;--g500:#2a9134;
+  --g400:#3aab45;--g300:#72cc7b;--g200:#b8eabd;--g100:#dff5e2;--g50:#f0faf2;
+  --slate900:#0f1a12;--slate800:#1c2b20;--slate700:#28402d;--slate600:#3a5840;
+  --slate400:#6b8a72;--slate300:#9db8a4;--slate200:#c8dccb;--slate100:#e4ede6;--slate50:#f3f7f4;
+  --amber:#f59e0b;--amber-bg:#fef3c7;--amber-border:#fde68a;--amber-text:#92400e;
+  --red:#ef4444;--red-bg:#fee2e2;--red-border:#fca5a5;--red-text:#991b1b;
+  --white:#ffffff;
+  --radius-s:6px;--radius-m:10px;--radius-l:16px;--radius-xl:22px;
+  --shadow-s:0 1px 3px rgba(0,0,0,.07);--shadow-m:0 4px 16px rgba(0,0,0,.09);--shadow-l:0 12px 40px rgba(0,0,0,.13);
+  --font-body:'Inter',sans-serif;--font-display:'DM Sans',sans-serif;
+}
+
+html,body{height:100%;font-family:var(--font-body);background:var(--slate50);color:var(--slate900);font-size:15px;line-height:1.6}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--slate800);color:var(--white);padding:10px 20px;border-radius:var(--radius-m);font-size:13px;font-weight:500;z-index:999;opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── MODALS ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(3px)}
+.overlay.hidden{display:none}
+.modal{background:var(--white);border-radius:var(--radius-xl);padding:32px;width:460px;max-width:92vw;box-shadow:var(--shadow-l);animation:slideUp .2s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.modal-logo{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.modal h2{font-family:var(--font-display);font-size:20px;font-weight:600;color:var(--slate900);margin-bottom:8px}
+.modal p{font-size:13px;color:var(--slate400);line-height:1.65;margin-bottom:20px}
+.modal label{font-size:12px;font-weight:500;color:var(--slate600);display:block;margin-bottom:5px}
+.modal input,.modal textarea,.modal select{width:100%;padding:10px 13px;border:1px solid var(--slate200);border-radius:var(--radius-m);font-size:13px;font-family:var(--font-body);color:var(--slate900);background:var(--slate50);outline:none;transition:border-color .15s,box-shadow .15s;margin-bottom:14px}
+.modal input:focus,.modal textarea:focus{border-color:var(--g400);box-shadow:0 0 0 3px var(--g50)}
+.modal textarea{resize:vertical;min-height:100px;line-height:1.5}
+.modal input.error{border-color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:var(--radius-m);font-size:13px;font-weight:500;font-family:var(--font-body);cursor:pointer;border:none;transition:all .15s;text-align:center}
+.btn-primary{background:var(--g600);color:var(--white);width:100%}
+.btn-primary:hover{background:var(--g700)}
+.btn-ghost{background:none;color:var(--slate400);font-size:12px;width:100%;margin-top:8px;text-decoration:underline;padding:6px}
+.btn-ghost:hover{color:var(--slate700)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-danger{background:var(--red-bg);color:var(--red-text);border:1px solid var(--red-border)}
+.btn-danger:hover{background:var(--red-border)}
+.btn-approve{background:var(--g50);color:var(--g700);border:1px solid var(--g200)}
+.btn-approve:hover{background:var(--g100)}
+.btn-outline{background:var(--white);color:var(--slate600);border:1px solid var(--slate200)}
+.btn-outline:hover{background:var(--slate50)}
+
+/* ── APP SHELL ── */
+.app{display:grid;grid-template-columns:272px 1fr;grid-template-rows:62px 1fr;height:100vh;overflow:hidden}
+
+/* ── HEADER ── */
+header{grid-column:1/-1;background:var(--white);border-bottom:1px solid var(--slate100);display:flex;align-items:center;padding:0 20px;gap:14px;box-shadow:var(--shadow-s);z-index:10}
+.logo-lockup{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-svg{width:40px;height:33px}
+.brand-text{display:flex;flex-direction:column;line-height:1.1}
+.brand-name{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--g600);letter-spacing:-.3px}
+.brand-sub{font-size:10px;color:var(--slate300);letter-spacing:.4px;text-transform:uppercase}
+.hd{width:1px;height:26px;background:var(--slate100);flex-shrink:0}
+.header-title{font-size:13px;color:var(--slate400)}
+.header-title strong{color:var(--slate700);font-weight:500}
+.header-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.admin-btn{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:var(--radius-m);font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--slate200);background:var(--white);color:var(--slate600);font-family:var(--font-body);transition:all .15s}
+.admin-btn:hover{background:var(--slate50);color:var(--slate900)}
+.admin-btn.active{background:var(--g50);border-color:var(--g200);color:var(--g700)}
+.pending-badge{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--amber);color:var(--white);font-size:10px;font-weight:700}
+.status-pill{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--slate400)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--g400);box-shadow:0 0 0 2px var(--g100)}
+
+/* ── SIDEBAR ── */
+aside{background:var(--white);border-right:1px solid var(--slate100);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-top{padding:16px 14px 12px;border-bottom:1px solid var(--slate100)}
+.sidebar-label{font-size:10px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:var(--slate300);margin-bottom:8px}
+.search-wrap{position:relative}
+.search-wrap input{width:100%;padding:8px 12px 8px 32px;border:1px solid var(--slate100);border-radius:var(--radius-m);font-size:13px;font-family:var(--font-body);background:var(--slate50);color:var(--slate900);outline:none;transition:all .15s}
+.search-wrap input:focus{border-color:var(--g400);box-shadow:0 0 0 3px var(--g50);background:var(--white)}
+.search-wrap input::placeholder{color:var(--slate300)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none}
+.product-list{flex:1;overflow-y:auto;padding:10px 10px}
+.product-list::-webkit-scrollbar{width:3px}
+.product-list::-webkit-scrollbar-thumb{background:var(--slate200);border-radius:2px}
+.product-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--radius-m);cursor:pointer;border:1px solid transparent;transition:all .12s;margin-bottom:2px}
+.product-item:hover{background:var(--slate50)}
+.product-item.active{background:var(--g50);border-color:var(--g100)}
+.p-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-ok{background:var(--g400)}
+.dot-warn{background:var(--amber)}
+.dot-exp{background:var(--red)}
+.p-info{flex:1;min-width:0}
+.p-name{font-size:13px;font-weight:500;color:var(--slate800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-meta{font-size:11px;color:var(--slate400);margin-top:1px}
+.p-badge{font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.badge-ok{background:var(--g50);color:var(--g700)}
+.badge-warn{background:var(--amber-bg);color:var(--amber-text)}
+.badge-exp{background:var(--red-bg);color:var(--red-text)}
+.sidebar-bottom{padding:12px 14px;border-top:1px solid var(--slate100)}
+.propose-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:9px;border-radius:var(--radius-m);font-size:13px;font-weight:500;cursor:pointer;border:1px dashed var(--g300);background:var(--g50);color:var(--g700);font-family:var(--font-body);transition:all .15s}
+.propose-btn:hover{background:var(--g100);border-color:var(--g400)}
+.empty-list{text-align:center;padding:32px 16px;color:var(--slate400);font-size:13px}
+
+/* ── MAIN CHAT ── */
+main{display:flex;flex-direction:column;overflow:hidden;background:var(--slate50)}
+.context-bar{background:var(--white);border-bottom:1px solid var(--slate100);padding:9px 20px;min-height:46px;display:flex;align-items:center;gap:10px}
+.ctx-empty{font-size:13px;color:var(--slate300)}
+.ctx-product{display:flex;align-items:center;gap:8px;background:var(--g50);border:1px solid var(--g100);border-radius:var(--radius-s);padding:4px 10px}
+.ctx-name{font-size:13px;font-weight:500;color:var(--g800)}
+.ctx-expiry{font-size:11px;margin-left:2px}
+.ctx-clear{margin-left:auto;font-size:12px;color:var(--slate400);cursor:pointer;padding:4px 8px;border-radius:var(--radius-s);border:none;background:none;font-family:var(--font-body);transition:color .12s}
+.ctx-clear:hover{color:var(--slate700)}
+.messages{flex:1;overflow-y:auto;padding:22px 24px;display:flex;flex-direction:column;gap:18px;scroll-behavior:smooth}
+.messages::-webkit-scrollbar{width:3px}
+.messages::-webkit-scrollbar-thumb{background:var(--slate200);border-radius:2px}
+
+/* Welcome */
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;gap:14px;padding:40px}
+.welcome-icon{width:60px;height:60px;background:var(--g50);border:1px solid var(--g100);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.welcome h2{font-family:var(--font-display);font-size:21px;font-weight:600;color:var(--slate800);line-height:1.3}
+.welcome p{font-size:13px;color:var(--slate400);max-width:400px;line-height:1.65}
+.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:6px}
+.chip{padding:7px 13px;background:var(--white);border:1px solid var(--slate100);border-radius:20px;font-size:12px;color:var(--slate600);cursor:pointer;transition:all .12s;font-family:var(--font-body)}
+.chip:hover{background:var(--g50);border-color:var(--g200);color:var(--g700)}
+
+/* Messages */
+.msg{display:flex;gap:9px;max-width:780px}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg.assistant{align-self:flex-start}
+.msg-av{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px}
+.msg.user .msg-av{background:var(--g600);color:var(--white);font-weight:600;font-size:11px}
+.msg.assistant .msg-av{background:var(--white);border:1px solid var(--slate100);font-size:15px}
+.msg-bubble{padding:11px 15px;border-radius:var(--radius-l);font-size:13.5px;line-height:1.65;max-width:600px}
+.msg.user .msg-bubble{background:var(--g600);color:var(--white);border-bottom-right-radius:var(--radius-s)}
+.msg.assistant .msg-bubble{background:var(--white);border:1px solid var(--slate100);color:var(--slate800);border-bottom-left-radius:var(--radius-s);box-shadow:var(--shadow-s)}
+.msg-bubble strong{font-weight:600}
+.msg-bubble ul{padding-left:16px;margin:4px 0}
+.msg-bubble li{margin-bottom:2px}
+.msg-time{font-size:11px;color:var(--slate300);margin-top:3px;padding:0 3px}
+.msg.user .msg-time{text-align:right}
+.source-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;background:var(--g50);color:var(--g700);border:1px solid var(--g100);margin-top:9px}
+.warning-box{background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:var(--radius-m);padding:9px 13px;font-size:12px;color:var(--amber-text);margin-top:8px;display:flex;gap:7px;align-items:flex-start;line-height:1.5}
+.error-box{background:var(--red-bg);border:1px solid var(--red-border);border-radius:var(--radius-m);padding:9px 13px;font-size:12px;color:var(--red-text);margin-top:8px;display:flex;gap:7px;align-items:flex-start;line-height:1.5}
+
+/* Typing */
+.typing{display:flex;align-items:center;gap:4px;padding:11px 15px;background:var(--white);border:1px solid var(--slate100);border-radius:var(--radius-l);border-bottom-left-radius:var(--radius-s);box-shadow:var(--shadow-s);width:fit-content}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--slate300);animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* Input */
+.input-bar{background:var(--white);border-top:1px solid var(--slate100);padding:14px 20px}
+.input-wrap{display:flex;gap:9px;align-items:flex-end;background:var(--slate50);border:1px solid var(--slate100);border-radius:var(--radius-l);padding:9px 12px;transition:all .15s}
+.input-wrap:focus-within{border-color:var(--g400);box-shadow:0 0 0 3px var(--g50);background:var(--white)}
+.chat-input{flex:1;border:none;background:transparent;font-size:13.5px;font-family:var(--font-body);color:var(--slate900);resize:none;outline:none;min-height:22px;max-height:110px;line-height:1.5}
+.chat-input::placeholder{color:var(--slate300)}
+.send-btn{width:32px;height:32px;border-radius:var(--radius-m);background:var(--g600);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--white);font-size:15px;flex-shrink:0;transition:all .12s}
+.send-btn:hover{background:var(--g700)}
+.send-btn:active{transform:scale(.94)}
+.send-btn:disabled{background:var(--slate200);cursor:not-allowed}
+.input-hint{display:flex;justify-content:space-between;margin-top:7px;padding:0 3px}
+.input-hint span{font-size:11px;color:var(--slate300)}
+
+/* ── QUICK ACTIONS sidebar bottom ── */
+.quick-list{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.quick-btn{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:var(--radius-m);font-size:12px;font-weight:500;color:var(--slate600);cursor:pointer;border:1px solid var(--slate100);background:var(--white);transition:all .12s;text-align:left;font-family:var(--font-body)}
+.quick-btn:hover{background:var(--g50);border-color:var(--g200);color:var(--g700)}
+
+/* ── ADMIN PANEL ── */
+.admin-panel{display:none;flex-direction:column;overflow:hidden;background:var(--slate50)}
+.admin-panel.visible{display:flex}
+.admin-header{background:var(--white);border-bottom:1px solid var(--slate100);padding:16px 24px;display:flex;align-items:center;gap:12px}
+.admin-header h3{font-family:var(--font-display);font-size:16px;font-weight:600;color:var(--slate800)}
+.admin-body{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.admin-section-title{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--slate400);margin-bottom:8px}
+.admin-card{background:var(--white);border:1px solid var(--slate100);border-radius:var(--radius-l);overflow:hidden}
+.admin-card-header{padding:14px 18px;border-bottom:1px solid var(--slate100);display:flex;align-items:center;justify-content:space-between}
+.admin-card-body{padding:14px 18px}
+.pending-item{padding:14px 18px;border-bottom:1px solid var(--slate50);display:flex;align-items:flex-start;gap:12px}
+.pending-item:last-child{border-bottom:none}
+.pending-info{flex:1;min-width:0}
+.pending-name{font-size:14px;font-weight:500;color:var(--slate800)}
+.pending-meta{font-size:12px;color:var(--slate400);margin-top:2px}
+.pending-sds{font-size:12px;color:var(--slate600);margin-top:6px;background:var(--slate50);padding:8px 10px;border-radius:var(--radius-s);line-height:1.5;max-height:80px;overflow:hidden;text-overflow:ellipsis}
+.pending-actions{display:flex;gap:6px;flex-shrink:0;margin-top:2px}
+.active-item{padding:12px 18px;border-bottom:1px solid var(--slate50);display:flex;align-items:center;gap:10px}
+.active-item:last-child{border-bottom:none}
+.active-info{flex:1;min-width:0}
+.active-name{font-size:13px;font-weight:500;color:var(--slate800)}
+.active-meta{font-size:11px;color:var(--slate400);margin-top:1px}
+.empty-admin{text-align:center;padding:24px;color:var(--slate400);font-size:13px}
+.tag-pending{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:var(--amber-bg);color:var(--amber-text);border:1px solid var(--amber-border)}
+
+/* ── PROPOSE MODAL ── */
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-row .field{display:flex;flex-direction:column}
+.field label{font-size:12px;font-weight:500;color:var(--slate600);margin-bottom:5px}
+.field input{margin-bottom:0}
+
+/* Apartados y emergencias */
+.sos{display:flex;gap:6px;flex-shrink:0}
+.sos a{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:var(--radius-m);background:var(--red-bg);border:1px solid var(--red-border);color:var(--red-text);font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
+.context-bar{flex-wrap:wrap}
+.secs{display:none;gap:6px;width:100%;overflow-x:auto;padding:2px 0 3px;scrollbar-width:thin}
+.secs button,.mini{flex-shrink:0;padding:6px 11px;border-radius:20px;border:1px solid var(--g200);background:var(--g50);color:var(--g800);font-size:12px;font-weight:500;font-family:var(--font-body);cursor:pointer}
+.secs button:hover,.mini:hover{background:var(--g100)}
+.mini{display:inline-flex;gap:4px;text-decoration:none;border-radius:var(--radius-s);padding:4px 10px}
+.acc{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.aviso{background:var(--amber-bg);border-bottom:1px solid var(--amber-border);color:var(--amber-text);font-size:12px;padding:7px 20px;display:none}
+.ctx-name{overflow-wrap:anywhere}
+.send-btn{color:#fff}
+.input-hint span,.msg-time,.ctx-empty{color:var(--slate400)}
+/* Mobile */
+@media(max-width:640px){
+  body{overflow:hidden}
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:56px auto minmax(0,1fr);height:100dvh}
+  header{padding:0 12px;gap:8px}.header-title,.hd,.status-pill,.admin-btn .largo{display:none}
+  aside{grid-row:2;border-right:none;border-bottom:1px solid var(--slate100)}
+  .sidebar-top{padding:8px 10px;border:none}.sidebar-label,.quick-list{display:none}
+  .product-list{max-height:0;padding:0 10px;transition:none;overflow-y:auto}
+  aside.abierta .product-list{max-height:46vh;padding:4px 10px 10px}
+  .sidebar-bottom{display:none}aside.abierta .sidebar-bottom{display:block;padding:8px 10px}
+  main,.admin-panel{grid-row:3;min-height:0}
+  .messages{padding:14px 12px}.welcome{padding:12px;justify-content:flex-start}.context-bar{padding:7px 12px}.input-bar{padding:9px 12px}.input-hint span:first-child{display:none}
+  .chat-input,.search-wrap input,.modal input{font-size:16px}
+  .field-row{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.typing span{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="overlay hidden" id="propose-modal">
+  <div class="modal" style="width:520px;max-height:94vh;overflow:auto">
+    <h2>Proponer nueva ficha de seguridad</h2>
+    <p>Se abrirá tu correo con el mensaje preparado para el responsable de seguridad. Adjunta la FDS antes de enviarlo.</p>
+    <div class="field-row" style="margin-bottom:14px">
+      <div class="field"><label for="prop-name">Nombre del producto *</label><input type="text" id="prop-name" maxlength="120" placeholder="Ej: Ácido clorhídrico 32%"></div>
+      <div class="field"><label for="prop-cas">Número CAS</label><input type="text" id="prop-cas" maxlength="60" placeholder="Ej: 7647-01-0"></div>
+    </div>
+    <label for="prop-supplier">Proveedor *</label>
+    <input type="text" id="prop-supplier" maxlength="120" placeholder="Ej: Brenntag Iberia" style="margin-bottom:14px">
+    <label for="prop-author">Tu nombre *</label>
+    <input type="text" id="prop-author" maxlength="120" placeholder="Nombre y departamento o empresa" style="margin-bottom:14px">
+    <div class="warning-box" style="margin:0 0 16px">📎 <span>Adjunta <strong>un único PDF o Word</strong>, descargado del fabricante o proveedor.</span></div>
+    <button class="btn btn-primary" id="b-proponer">Preparar correo de solicitud</button>
+    <button class="btn btn-ghost" id="b-cerrar-prop">Cancelar</button>
+  </div>
+</div>
+
+<div class="app">
+  <header>
+    <div class="logo-lockup"><svg class="logo-svg" viewBox="0 0 88 72" fill="none"><rect width="88" height="72" rx="6" fill="#237e2e"/><polygon points="22,58 44,14 66,58" fill="none" stroke="white" stroke-width="3.5"/><line x1="28" y1="48" x2="60" y2="48" stroke="white" stroke-width="3"/><line x1="32" y1="40" x2="56" y2="40" stroke="white" stroke-width="3"/><line x1="36" y1="32" x2="52" y2="32" stroke="white" stroke-width="3"/></svg>
+      <div class="brand-text"><span class="brand-name">MASOL</span><span class="brand-sub" style="white-space:nowrap">Iberia · Ferrol</span></div>
+    </div>
+    <div class="hd"></div>
+    <span class="header-title">Fichas de <strong>Seguridad Química</strong></span>
+    <div class="header-actions">
+      <div class="status-pill"><div class="status-dot" id="status-dot"></div><span id="status-text">Cargando…</span></div>
+      <div class="sos"><a href="tel:112">🚨 112</a><a href="tel:+34915620420" title="Servicio de Información Toxicológica, 24 horas">☎ Toxicología</a></div>
+      <button class="admin-btn" id="b-estado">📊<span class="largo"> Estado de las fichas</span></button>
+    </div>
+  </header>
+
+  <aside id="lateral">
+    <div class="sidebar-top">
+      <div class="sidebar-label">Productos registrados</div>
+      <div class="search-wrap"><span class="search-icon">🔍</span><input type="search" id="search-input" aria-label="Buscar producto" placeholder="Buscar producto, proveedor o CAS..."></div>
+    </div>
+    <div class="product-list" id="product-list"></div>
+    <div class="sidebar-bottom"><button class="propose-btn" id="b-abrir-prop">+ Proponer nueva FDS</button></div>
+  </aside>
+
+  <main id="chat-view">
+    <div class="aviso" id="aviso"></div>
+    <div class="context-bar">
+      <span class="ctx-empty" id="ctx-empty">Selecciona un producto o escribe tu consulta directamente</span>
+      <div id="ctx-product" style="display:none;align-items:center;gap:8px;width:100%;flex-wrap:wrap">
+        <div class="ctx-product"><div class="p-dot" id="ctx-dot"></div><span class="ctx-name" id="ctx-name"></span></div>
+        <span class="ctx-expiry" id="ctx-expiry"></span>
+        <button class="ctx-clear" id="b-quitar">✕ Cambiar</button>
+      </div>
+      <div class="secs" id="secs"></div>
+    </div>
+    <div class="messages" id="messages" aria-live="polite">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">🧪</div>
+        <h2>¿Sobre qué producto necesitas información?</h2>
+        <p>Consulta peligros, EPIs, primeros auxilios y medidas de emergencia de los productos químicos de la <strong>planta de Ferrol</strong>. En una emergencia real, llama primero al <strong>112</strong>.</p>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+    <div class="input-bar">
+      <div class="input-wrap">
+        <textarea class="chat-input" id="chat-input" aria-label="Escribe tu consulta" maxlength="800" placeholder="Escribe tu consulta sobre seguridad química..." rows="1"></textarea>
+        <button class="send-btn" id="send-btn" title="Enviar" aria-label="Enviar">↑</button>
+      </div>
+      <div class="input-hint"><span>Intro para enviar · Shift+Intro para nueva línea</span><span>Asistente con IA: puede equivocarse. No escribas datos personales.</span></div>
+    </div>
+  </main>
+
+  <div class="admin-panel" id="admin-panel">
+    <div class="admin-header"><h3>Estado de las fichas</h3><button class="btn btn-sm btn-outline" style="margin-left:auto" id="b-volver">Volver a la consulta</button></div>
+    <div class="admin-body">
+      <div id="admin-stats"></div>
+      <div><div class="admin-section-title">Gestión (solo personal MASOL, con su cuenta de Microsoft)</div>
+        <div class="admin-card"><div style="padding:14px 18px;display:flex;gap:10px;flex-wrap:wrap">
+          <a href="https://masoleu.sharepoint.com/sites/SistemaDigitalMasolFerrol/FDS_Documentos/Forms/AllItems.aspx" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline" style="text-decoration:none">📁 Documentos FDS</a>
+          <a href="https://masoleu.sharepoint.com/sites/SistemaDigitalMasolFerrol/Lists/FDS_Catalogo/AllItems.aspx" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline" style="text-decoration:none">📋 Catálogo</a>
+        </div></div></div>
+      <div><div class="admin-section-title">Catálogo, ordenado por urgencia</div><div class="admin-card"><div id="active-list"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// La página solo envía la pregunta. Claves, instrucciones, modelo y límites están en el servidor.
+const SERVIDOR = 'https://masol-openai-proxy.seguridadmasolcartagena.workers.dev/ferrol';
+const PLANTA = 'Ferrol', RESPONSABLE = 'uxia.diaz@masolgruppo.com';   // correo del responsable de seguridad de la planta; vacío = no se ofrece proponer fichas
+const $ = id => document.getElementById(id);
+const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');
+const SECCIONES = [['auxilios','🏥 Primeros auxilios'],['incendio','🔥 Incendio'],['vertido','🚨 Derrame'],['epis','🧤 EPIs'],['peligros','⚠️ Peligros'],['manipulacion','📦 Almacenamiento'],['estabilidad','⚗️ Incompatibilidades'],['propiedades','🌡️ Propiedades'],['transporte','🚚 Transporte']];
+let products = [], sel = null, historial = [], ocupado = false;
+
+// ── Datos: servidor → última copia de este dispositivo → copia publicada con la página
+async function traer(url, ms) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); }
+}
+function mapear(l) {
+  return (Array.isArray(l) ? l : []).filter(x => x && Number.isInteger(x.ID) && x.Title).map(x => ({ id: x.ID, name: String(x.Title), supplier: x.Proveedor || '', cas: x.CAS || '—', rev: x.FechaRevision || '', expiry: String(x.FechaExpiracion || '').slice(0, 10),
+    texto: String(x.TextoFDS || ''), pdf: /^https:\/\/masoleu\.sharepoint\.com\/[^\s"'<>]+$/.test(x.EnlacePDF || '') ? x.EnlacePDF : '' })).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+}
+async function cargar() {
+  let copia = null; try { copia = JSON.parse(localStorage.getItem('masol_fds_copia_ferrol')); } catch (e) {}
+  if (copia && copia.items) usar(copia, null);
+  try {
+    const d = await traer(SERVIDOR + '/fichas', copia ? 12000 : 20000);
+    if (!d.ok || !Array.isArray(d.items)) throw new Error('vacio');
+    if (!d.items.length) { usar(d, 'Todavía no hay fichas publicadas de la planta de ' + PLANTA + '. Consulta la ficha en papel o al responsable de seguridad. En una emergencia, llama al 112.'); return; }
+    try { localStorage.setItem('masol_fds_copia_ferrol', JSON.stringify({ items: d.items, actualizado: d.actualizado, visto: Date.now() })); } catch (e) {}
+    usar(d, ''); return;
+  } catch (e) { console.warn('Servidor de fichas no disponible:', e.message); }
+  if (copia && copia.items) { usar(copia, 'Sin conexión con el servidor. Se muestran las fichas guardadas en este dispositivo el ' + fmtF(copia.visto) + '.'); return; }
+  usar({ items: [] }, 'No se han podido cargar las fichas. Comprueba la conexión y recarga la página. En una emergencia, llama al 112.');
+}
+function usar(d, aviso) {
+  products = mapear(d.items); if (sel) sel = products.find(p => p.id === sel.id) || null;
+  pintarLista();
+  $('status-text').textContent = products.length ? products.length + ' fichas' + (d.actualizado ? ' · ' + fmtF(d.actualizado) : '') : 'Sin fichas';
+  if (aviso !== null) { $('aviso').textContent = aviso; $('aviso').style.display = aviso ? 'block' : 'none'; $('status-dot').style.background = aviso ? 'var(--amber)' : 'var(--g400)'; }
+}
+const fmtF = f => { const d = new Date(f); return isNaN(d) ? '—' : d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
+
+function estado(p) {
+  if (!p.expiry) return { k: 'warn', t: 'Sin fecha', l: '⚠️ Sin fecha de caducidad' };
+  const h = new Date(); h.setHours(0, 0, 0, 0); const n = Math.round((new Date(p.expiry + 'T00:00:00') - h) / 864e5);
+  return n < 0 ? { k: 'exp', t: 'Caducada', l: '❌ FDS caducada (' + fmtF(p.expiry) + ')' } : n <= 90 ? { k: 'warn', t: n + 'd', l: '⚠️ Caduca en ' + n + ' días' } : { k: 'ok', t: 'Vigente', l: 'Vigente hasta ' + fmtF(p.expiry) };
+}
+const plano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function pintarLista() {
+  const q = plano($('search-input').value.trim()), l = products.filter(p => !q || plano(p.name + ' ' + p.supplier + ' ' + p.cas).includes(q)), el = $('product-list');
+  el.innerHTML = l.length ? '' : '<div class="empty-list">No se encontraron productos</div>';
+  l.forEach(p => {
+    const e = estado(p), d = document.createElement('div');
+    d.className = 'product-item' + (sel && sel.id === p.id ? ' active' : ''); d.tabIndex = 0; d.setAttribute('role', 'button');
+    d.innerHTML = '<div class="p-dot dot-' + e.k + '"></div><div class="p-info"><div class="p-name" title="' + esc(p.name) + '">' + esc(p.name) + '</div><div class="p-meta">' + esc(p.supplier) + (p.rev ? ' · rev. ' + esc(p.rev.slice(0, 4)) : '') + '</div></div><span class="p-badge badge-' + e.k + '">' + e.t + '</span>';
+    d.onclick = () => elegir(p.id); d.onkeydown = ev => { if (ev.key === 'Enter') elegir(p.id); };
+    el.appendChild(d);
+  });
+}
+
+// ── Apartados literales de la ficha
+const TITULOS = [['peligros', 'peligros\\s+ghs'], ['auxilios', 'primeros\\s+auxilios'], ['incendio', 'incendio'], ['vertido', 'vertido\\s+accidental'], ['manipulacion', 'manipulaci[oó]n\\s+y\\s+almacenamiento'], ['epis', 'epis?(?:\\s+obligatorios)?'], ['propiedades', 'propiedades\\s+f[ií]sico-?\\s?qu[ií]micas'], ['estabilidad', 'estabilidad[^:\\n]{0,50}'], ['transporte', 'transporte\\s+adr[^:\\n]{0,12}']];
+function secciones(t) {
+  const pos = [], o = {};
+  TITULOS.forEach(([k, re]) => { const m = new RegExp('(^|[\\n.;]\\s*)(\\*{0,2}(?:\\d+[.)]\\s*)?)(' + re + '(?:\\s*\\(secci[oó]n[^)]*\\))?)\\*{0,2}\\s*:', 'i').exec(t); if (m) pos.push({ k, i: m.index + m[1].length, f: m.index + m[0].length }); });
+  pos.sort((a, b) => a.i - b.i).forEach((p, n) => { o[p.k] = t.slice(p.f, n + 1 < pos.length ? pos[n + 1].i : t.length).trim(); });
+  return o;
+}
+function verSeccion(k) {
+  if (!sel) return;
+  const s = secciones(sel.texto)[k], tit = SECCIONES.find(x => x[0] === k)[1], e = estado(sel);
+  mensaje('user', tit);
+  if (!s || /^null\.?$/i.test(s)) return mensaje('assistant', 'Este apartado no consta en el resumen de **' + sel.name + '**. Consulta la FDS oficial.', true);
+  mensaje('assistant', '**' + tit.replace(/^\S+\s/, '') + ' — ' + sel.name + '**\n\n' + s.replace(/\bnull\b/g, 'no consta') + (e.k === 'exp' ? '\n\n⚠️ Esta ficha está caducada: contrasta el dato con la versión actual del proveedor.' : ''), true, 'Texto del resumen de la ficha, sin IA');
+}
+function elegir(id) {
+  sel = products.find(p => p.id === id); if (!sel) return;
+  historial = []; $('lateral').classList.remove('abierta'); verChat(); pintarLista();
+  $('ctx-empty').style.display = 'none'; $('ctx-product').style.display = 'flex'; $('secs').style.display = 'flex';
+  const e = estado(sel);
+  $('ctx-name').textContent = sel.name; $('ctx-dot').className = 'p-dot dot-' + e.k; $('ctx-expiry').textContent = e.l; $('ctx-expiry').style.color = e.k === 'exp' ? 'var(--red-text)' : e.k === 'warn' ? 'var(--amber-text)' : 'var(--slate400)';
+  mensaje('assistant', 'Ficha de **' + sel.name + '**\nProveedor: ' + (sel.supplier || '—') + ' · CAS: ' + sel.cas + ' · Revisión: ' + (sel.rev ? fmtF(sel.rev) : '—') + (e.k === 'exp' ? '\n\n⚠️ **Ficha caducada.** Los datos son orientativos.' : '') + '\n\nPulsa un apartado de arriba para ver lo que dice la ficha, o escribe tu pregunta.', true);
+}
+function quitar() { sel = null; historial = []; $('ctx-empty').style.display = ''; $('ctx-product').style.display = 'none'; $('secs').style.display = 'none'; pintarLista(); }
+
+// ── Conversación
+function fmt(s) { return '<p>' + esc(s).replace(/&#42;/g, '*').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/^#{1,4} (.+)$/gm, '<strong>$1</strong>').replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>') + '</p>'; }
+function mensaje(quien, t, conFicha, pie) {
+  const w = $('welcome'); if (w) w.style.display = 'none';
+  const d = document.createElement('div'); d.className = 'msg ' + quien;
+  d.innerHTML = '<div class="msg-av">' + (quien === 'user' ? 'Tú' : '🧪') + '</div><div><div class="msg-bubble">' + fmt(t) + '</div><div class="msg-time">' + esc((pie ? pie + ' · ' : '') + new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })) + '</div></div>';
+  if (conFicha && sel) {
+    const p = sel, a = document.createElement('div'); a.className = 'acc';
+    if (p.pdf) { const l = document.createElement('a'); l.className = 'mini'; l.href = p.pdf; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.textContent = '⬇ FDS oficial (personal MASOL)'; a.appendChild(l); }
+    const b = document.createElement('button'); b.className = 'mini'; b.textContent = '📄 Descargar resumen'; b.onclick = () => descargar(p); a.appendChild(b);
+    d.querySelector('.msg-bubble').appendChild(a);
+  }
+  $('messages').appendChild(d); d.scrollIntoView({ block: quien === 'user' ? 'end' : 'start', behavior: 'smooth' });
+}
+const FALLOS = { sin_fichas: 'Todavía no hay fichas publicadas de esta planta.', limite: 'Has hecho muchas consultas seguidas. Espera unos minutos.', limite_dia: 'Se ha alcanzado el máximo de consultas a la IA de hoy.', acceso: 'La consulta no se ha podido autorizar. Recarga la página.' };
+async function preguntar(t) {
+  t = t.trim(); if (!t || ocupado) return;
+  verChat(); mensaje('user', t);
+  ocupado = true; $('send-btn').disabled = true;
+  const e = document.createElement('div'); e.className = 'msg assistant'; e.innerHTML = '<div class="msg-av">🧪</div><div class="typing"><span></span><span></span><span></span></div>'; $('messages').appendChild(e); e.scrollIntoView({ block: 'end' });
+  const p = sel, c = new AbortController(), r = setTimeout(() => c.abort(), 60000);
+  try {
+    const x = await fetch(SERVIDOR + '/consulta', { method: 'POST', signal: c.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pregunta: t, id: p ? p.id : 0, historial: historial.slice(-6) }) });
+    const d = await x.json(); if (!d.ok) { const er = new Error(d.error); er.codigo = d.error; throw er; }
+    if (p === sel) historial.push({ r: 'u', t: t.slice(0, 1500) }, { r: 'a', t: d.respuesta.slice(0, 1500) });
+    e.remove(); mensaje('assistant', d.respuesta, true, 'Respuesta de IA según las fichas');
+  } catch (er) {
+    e.remove(); mensaje('assistant', '⚠️ ' + (FALLOS[er.codigo] || 'El asistente de IA no está disponible ahora.') + '\n\nLas fichas siguen disponibles: elige el producto y pulsa el apartado que necesites. En una emergencia, llama al **112**.');
+  } finally { clearTimeout(r); ocupado = false; $('send-btn').disabled = false; }
+}
+function caducidades() {
+  mensaje('user', '¿Qué fichas caducan pronto o están caducadas?');
+  const x = products.map(p => [p, estado(p)]), c = x.filter(y => y[1].k === 'exp'), v = x.filter(y => y[1].k === 'warn');
+  mensaje('assistant', '**Caducadas (' + c.length + ')**\n' + (c.map(y => '- ' + y[0].name + ' — ' + fmtF(y[0].expiry)).join('\n') || '- Ninguna') + '\n\n**Caducan en 90 días o sin fecha (' + v.length + ')**\n' + (v.map(y => '- ' + y[0].name + ' — ' + y[1].t).join('\n') || '- Ninguna'), false, 'Calculado con el catálogo, sin IA');
+}
+function descargar(p) {
+  const s = secciones(p.texto), e = estado(p);
+  const h = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Resumen FDS</title><style>body{font-family:Arial,sans-serif;max-width:800px;margin:32px auto;padding:0 20px;color:#222;line-height:1.55}h1{color:#237e2e;font-size:22px;border-bottom:2px solid #237e2e;padding-bottom:8px}h2{color:#1a5221;font-size:16px;margin:20px 0 4px}.a{background:#fef3c7;border:1px solid #fde68a;border-radius:6px;padding:12px;font-size:13px}p{white-space:pre-wrap;margin:0}</style></head><body><h1>Resumen de ficha de seguridad: ' + esc(p.name) + '</h1><p>Proveedor: ' + esc(p.supplier || '—') + '\nCAS: ' + esc(p.cas) + '\nRevisión: ' + esc(p.rev ? fmtF(p.rev) : '—') + '\nEstado: ' + esc(e.l) + '\nDescargado: ' + fmtF(Date.now()) + '</p><br><div class="a"><strong>Documento informativo.</strong> Resumen extraído automáticamente de la FDS del proveedor. No sustituye a la ficha oficial. Emergencias: <strong>112</strong>. Información Toxicológica: <strong>91 562 04 20</strong>.</div>' + SECCIONES.map(([k, n]) => '<h2>' + esc(n.replace(/^\S+\s/, '')) + '</h2><p>' + esc((s[k] || 'No consta.').replace(/\bnull\b/g, 'no consta')) + '</p>').join('') + '</body></html>';
+  const u = URL.createObjectURL(new Blob([h], { type: 'text/html;charset=utf-8' })), a = document.createElement('a'); a.href = u; a.download = 'Resumen_FDS_' + p.name.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 60) + '.html'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+
+// ── Estado del catálogo (información, sin datos reservados)
+function verEstado() {
+  const x = products.map(p => [p, estado(p)]), n = k => x.filter(y => y[1].k === k).length, caja = (t, v, c) => '<div style="background:var(--white);border:1px solid var(--slate100);border-radius:var(--radius-l);padding:14px"><div style="font-size:11px;color:var(--slate400)">' + t + '</div><div style="font-size:26px;font-weight:600;color:' + c + '">' + v + '</div></div>';
+  $('admin-stats').innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px">' + caja('Total', x.length, 'var(--slate900)') + caja('Vigentes', n('ok'), 'var(--g600)') + caja('Por caducar', n('warn'), 'var(--amber-text)') + caja('Caducadas', n('exp'), 'var(--red-text)') + '</div>';
+  const o = { exp: 0, warn: 1, ok: 2 };
+  $('active-list').innerHTML = x.sort((a, b) => o[a[1].k] - o[b[1].k]).map(([p, e]) => '<div class="active-item"><div class="p-dot dot-' + e.k + '"></div><div class="active-info"><div class="active-name">' + esc(p.name) + '</div><div class="active-meta">' + esc(p.supplier) + ' · CAS: ' + esc(p.cas) + ' · ' + esc(e.l) + '</div></div></div>').join('') || '<div class="empty-admin">Sin fichas</div>';
+  $('chat-view').style.display = 'none'; $('admin-panel').classList.add('visible'); $('lateral').classList.remove('abierta');
+}
+function verChat() { $('admin-panel').classList.remove('visible'); $('chat-view').style.display = ''; }
+
+// ── Propuesta de ficha nueva: por correo, al responsable de seguridad
+function proponer() {
+  const v = i => $(i).value.replace(/\s+/g, ' ').trim(), n = v('prop-name'), s = v('prop-supplier'), a = v('prop-author');
+  if (!n || !s || !a) return toast('Completa los campos obligatorios (*)');
+  const asunto = '[MASOL ' + PLANTA + '] Nueva FDS pendiente de revisión — ' + n, cuerpo = 'Buenos días:\n\nPropongo incorporar una ficha de seguridad.\n\nProducto: ' + n + '\nCAS: ' + (v('prop-cas') || 'No indicado') + '\nProveedor: ' + s + '\nPropuesto por: ' + a + '\n\n(Recuerda adjuntar la FDS en PDF o Word antes de enviar.)\n\n---\nPara el responsable de seguridad:\n1. Comprueba que conoces al remitente y que el adjunto es un PDF o Word del fabricante.\n2. Si es correcto, súbelo a la biblioteca FDS_Documentos de SharePoint: se leerá y publicará automáticamente.\n3. Revisa en el catálogo que el resumen coincide con la ficha.';
+  location.href = 'mailto:' + RESPONSABLE + '?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(cuerpo);
+  $('propose-modal').classList.add('hidden'); ['prop-name', 'prop-cas', 'prop-supplier', 'prop-author'].forEach(i => { $(i).value = ''; });
+  toast('Correo preparado. Adjunta la FDS antes de enviarlo.');
+}
+let tt; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3500); }
+
+// ── Inicio
+SECCIONES.forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => verSeccion(k); $('secs').appendChild(b); });
+[['🔥 Riesgo de incendio', '¿Qué productos tienen riesgo de incendio?'], ['💨 Ventilación', '¿Qué productos requieren ventilación especial?'], ['📅 Caducidad', null], ['⚗️ Incompatibilidades', '¿Qué productos de la planta son incompatibles entre sí?']].forEach(([n, q]) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = n; b.onclick = () => q ? preguntar(q) : caducidades(); $('chips').appendChild(b); });
+$('search-input').oninput = () => { $('lateral').classList.add('abierta'); pintarLista(); };
+$('search-input').onfocus = () => $('lateral').classList.add('abierta');
+$('chat-input').onfocus = () => $('lateral').classList.remove('abierta');
+$('messages').onclick = () => $('lateral').classList.remove('abierta');
+$('chat-input').oninput = e => { e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 110) + 'px'; };
+const enviar = () => { const i = $('chat-input'); if (ocupado) return; const t = i.value; i.value = ''; i.style.height = ''; preguntar(t); };
+$('chat-input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); } };
+$('send-btn').onclick = enviar; $('b-quitar').onclick = quitar; $('b-estado').onclick = verEstado; $('b-volver').onclick = verChat;
+$('b-abrir-prop').onclick = () => $('propose-modal').classList.remove('hidden'); $('b-cerrar-prop').onclick = () => $('propose-modal').classList.add('hidden'); $('b-proponer').onclick = proponer;
+if (!RESPONSABLE) $('b-abrir-prop').parentElement.style.display = 'none';
+cargar();
+</script>
+</body>
+</html>
